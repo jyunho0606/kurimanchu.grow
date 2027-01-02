@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%B0%3C/text%3E%3C/svg%3E" />
-  <title>쿠리만쥬 키우기:먹방</title>
+  <title>쿠리만쥬 키우기 : 무한 먹방</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -766,22 +766,14 @@
     .npc-btn.is-walking .npc-leg-l { animation: npcLegLeftStep 0.56s linear infinite; }
     .npc-btn.is-walking .npc-leg-r { animation: npcLegRightStep 0.56s linear infinite; }
     .npc-btn.is-walking .npc-shadow { bottom: 6px; }
-  </style>
-  <style>
-    .order-hint { font-size: 11px; color: #805c41; margin: 5px 0; }
-    .order-handle { display: inline-flex; align-items: center; justify-content: center;
-      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-      color: #805c41; background: #f5e5cc; border-radius: 6px; font-size: 15px;
-      width: 24px; height: 24px; line-height: 1; z-index: 15; }
-    .order-cat-handle { margin-left: 5px; width: 20px; height: 20px; vertical-align: middle; }
-    .order-food { position: relative; padding-bottom: 27px !important; }
-    .order-food > .order-handle { position: absolute; right: 5px; bottom: 4px; }
-    .order-dragging { opacity: .55; }
-    .order-before { outline: 2px solid #b66b31 !important; outline-offset: -2px; }
-    .order-after { outline: 2px dashed #b66b31 !important; outline-offset: -2px; }
-    @media (prefers-reduced-motion: reduce) {
-      .npc-btn .npc-img, .npc-btn .npc-shadow, .npc-btn .npc-arm-l,
-      .npc-btn .npc-arm-r, .npc-btn .npc-leg-l, .npc-btn .npc-leg-r { animation: none !important; }
+    /* Hide native search cancel icon since we render a custom clear button */
+    input[type="search"]::-webkit-search-decoration,
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-results-button,
+    input[type="search"]::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
     }
   </style>
 </head>
@@ -797,8 +789,8 @@
           <div id="header-brand" class="flex items-center gap-1.5">
             <span class="text-xl leading-none">🌰</span>
             <div>
-              <h1 class="font-cute text-base leading-none text-[#4a2e1f] whitespace-nowrap">쿠리만쥬 포켓</h1>
-              <p class="text-[11px] text-[#8c674c] leading-tight whitespace-nowrap">무한 먹방 라이프</p>
+              <h1 class="font-cute text-base leading-none text-[#4a2e1f] whitespace-nowrap">쿠리만쥬 키우기</h1>
+              <p class="text-[11px] text-[#8c674c] leading-tight whitespace-nowrap">무한 먹방</p>
             </div>
           </div>
 
@@ -1006,7 +998,13 @@
 
       <!-- ==================== TAB 2: MUKBANG (음식점) ==================== -->
       <section id="tab-mukbang" class="tab-panel hidden min-h-full flex flex-col">
-        <div class="bg-[#fff3dc] border-b border-[#ead5b5] px-2.5 py-2 sticky top-0 z-20">
+        <div class="bg-[#fff3dc] border-b border-[#ead5b5] px-2.5 py-2 sticky top-0 z-20 space-y-2">
+          <div class="relative flex items-center">
+            <span class="absolute left-2.5 text-xs text-[#9b7a5e] pointer-events-none">🔍</span>
+            <input id="mukbang-search-input" type="search" maxlength="32" placeholder="카테고리 또는 음식 검색..." autocomplete="off"
+              class="w-full pl-7 pr-8 py-1.5 rounded-full border-2 border-[#e5d2b3] bg-[#fffdf7] text-xs text-[#4a2e1f] placeholder-[#aa8c70] outline-none focus:border-[#8c5230] transition" />
+            <button id="btn-clear-mukbang-search" type="button" class="hidden cozy-btn absolute right-1.5 w-5 h-5 rounded-full bg-[#ecdcc2] text-[#5c3a21] text-[10px] font-bold flex items-center justify-center" title="검색어 지우기" aria-label="검색어 지우기">✕</button>
+          </div>
           <div id="mukbang-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
@@ -1187,6 +1185,13 @@
           <input id="cat-add-input" type="text" maxlength="16" placeholder="새 카테고리 이름 입력 (예: 야식)" class="flex-1 min-w-0 p-2 rounded-xl border-2 border-[#e5d2b3] bg-white text-xs outline-none focus:border-[#8c5230]" />
           <button type="submit" class="cozy-btn px-3 py-2 rounded-xl bg-[#8c5230] text-[#fff8eb] font-cute text-xs shadow-[0_2px_0_#59341d] shrink-0 whitespace-nowrap">+ 추가</button>
         </form>
+
+        <div class="relative flex items-center mb-2 shrink-0">
+          <span class="absolute left-2.5 text-xs text-[#9b7a5e] pointer-events-none">🔍</span>
+          <input id="cat-manager-search" type="search" maxlength="20" placeholder="카테고리 검색..." autocomplete="off"
+            class="w-full pl-7 pr-8 py-1.5 rounded-xl border-2 border-[#e5d2b3] bg-[#fffdf7] text-xs text-[#4a2e1f] placeholder-[#aa8c70] outline-none focus:border-[#8c5230]" />
+          <button id="btn-clear-cat-manager-search" type="button" class="hidden cozy-btn absolute right-1.5 w-5 h-5 rounded-full bg-[#ecdcc2] text-[#5c3a21] text-[10px] font-bold flex items-center justify-center" title="검색어 지우기" aria-label="검색어 지우기">✕</button>
+        </div>
 
         <div id="cat-manager-list" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5 min-h-[120px]"></div>
       </div>
@@ -1552,6 +1557,8 @@
       let state = createDefaultState();
       let activeMukbangCat = "전체";
       let activeDexCat = "전체";
+      let mukbangSearchQuery = "";
+      let catManagerSearchQuery = "";
       let expressionTimer = null;
       let speechTimer = null;
       let eatingBannerTimer = null;
@@ -2002,191 +2009,41 @@
         renderPcHomeExtras();
       }
 
-      // Reordering controls are added again whenever a menu is rendered.
-      function installMenuOrdering() {
-        const strips = ["mukbang-categories", "dex-categories"];
-        const grids = ["mukbang-grid", "dex-grid"];
-        let drag = null;
-        let suppressClickUntil = 0;
-        const hint = document.createElement("p");
-        hint.className = "order-hint";
-        hint.textContent = "⠿ 손잡이를 끌어 카테고리와 음식 순서를 바꿔요. 음식은 카테고리 위에 놓아 이동할 수도 있어요.";
-        const catStrip = $("mukbang-categories");
-        if (catStrip && catStrip.parentNode) catStrip.parentNode.insertBefore(hint, catStrip);
-
-        function decorate() {
-          strips.forEach(function (id) {
-            const attr = id === strips[0] ? "data-mukbang-cat" : "data-dex-cat";
-            $(id).querySelectorAll("[" + attr + "]").forEach(function (el) {
-              if (el.getAttribute(attr) !== "전체" && !el.querySelector(".order-handle")) {
-                addHandle(el, true);
-              }
-            });
-          });
-          grids.forEach(function (id) {
-            $(id).querySelectorAll("[data-food-order], [data-feed-food]").forEach(function (el) {
-              const card = el.matches("[data-food-order]") ? el : el.parentElement;
-              if (!card.dataset.foodOrder) card.dataset.foodOrder = el.getAttribute("data-feed-food");
-              if (!card.querySelector(".order-handle")) addHandle(card, false);
-            });
-          });
-        }
-        function addHandle(el, category) {
-          const handle = document.createElement("span");
-          handle.className = "order-handle" + (category ? " order-cat-handle" : "");
-          handle.textContent = "⠿";
-          handle.title = "끌어서 순서 변경 · 키보드: Alt + 방향키";
-          handle.setAttribute("aria-hidden", "true");
-          el.classList.add(category ? "order-category" : "order-food");
-          el.appendChild(handle);
-        }
-        function refresh() {
-          saveState();
-          renderMukbangCategories();
-          renderMukbangGrid();
-          renderDexCategories();
-          renderDexGrid();
-          renderPcHomeExtras();
-          decorate();
-        }
-        function categoryOf(el) {
-          if (!el) return null;
-          return el.getAttribute("data-mukbang-cat") || el.getAttribute("data-dex-cat");
-        }
-        function move(kind, from, target, after) {
-          if (!target || !from) return;
-          const cat = categoryOf(target);
-          if (kind === "category") {
-            if (!cat || cat === "전체" || cat === from) return;
-            const list = state.categories;
-            const a = list.indexOf(from);
-            if (a < 0 || list.indexOf(cat) < 0) return;
-            list.splice(a, 1);
-            list.splice(list.indexOf(cat) + (after ? 1 : 0), 0, from);
-          } else {
-            const list = state.foods;
-            const a = list.findIndex(function (f) { return f.id === from; });
-            if (a < 0) return;
-            if (cat && cat !== "전체" && state.categories.indexOf(cat) >= 0) {
-              list[a].cat = cat;
-            } else {
-              const id = target.getAttribute("data-food-order");
-              if (!id || id === from) return;
-              const b = list.findIndex(function (f) { return f.id === id; });
-              if (b < 0) return;
-              const item = list.splice(a, 1)[0];
-              item.cat = list.find(function (f) { return f.id === id; }).cat;
-              const dest = list.findIndex(function (f) { return f.id === id; });
-              list.splice(dest + (after ? 1 : 0), 0, item);
-            }
-          }
-          refresh();
-        }
-        function targetAt(x, y, kind) {
-          const el = document.elementFromPoint(x, y);
-          if (!el || !el.closest) return null;
-          return el.closest(kind === "category"
-            ? "[data-mukbang-cat], [data-dex-cat]"
-            : "[data-food-order], [data-mukbang-cat], [data-dex-cat]");
-        }
-        function clearMark() {
-          if (drag && drag.mark) {
-            drag.mark.classList.remove("order-before", "order-after");
-            drag.mark = null;
-          }
-        }
-        document.addEventListener("pointerdown", function (e) {
-          const handle = e.target.closest(".order-handle");
-          if (!handle || e.button !== 0 || drag) return;
-          const parent = handle.parentElement;
-          const cat = categoryOf(parent);
-          drag = { id: e.pointerId, handle: handle, kind: cat ? "category" : "food",
-            from: cat || parent.dataset.foodOrder, x: e.clientX, y: e.clientY, active: false };
-          handle.setPointerCapture(e.pointerId);
-          e.preventDefault();
-        });
-        document.addEventListener("pointermove", function (e) {
-          if (!drag || drag.id !== e.pointerId) return;
-          if (!drag.active && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-          drag.active = true;
-          drag.handle.parentElement.classList.add("order-dragging");
-          clearMark();
-          const target = targetAt(e.clientX, e.clientY, drag.kind);
-          if (target && target !== drag.handle.parentElement) {
-            const r = target.getBoundingClientRect();
-            drag.after = target.matches("[data-mukbang-cat], [data-dex-cat]")
-              ? e.clientX > r.left + r.width / 2
-              : (e.clientY > r.top + r.height / 2);
-            target.classList.add(drag.after ? "order-after" : "order-before");
-            drag.mark = target;
-          }
-          const strip = document.elementFromPoint(e.clientX, e.clientY);
-          const scroller = strip && strip.closest("#mukbang-categories, #dex-categories");
-          if (scroller) {
-            const r = scroller.getBoundingClientRect();
-            if (e.clientX < r.left + 24) scroller.scrollLeft -= 12;
-            if (e.clientX > r.right - 24) scroller.scrollLeft += 12;
-          }
-        });
-        function finish(e, cancel) {
-          if (!drag || drag.id !== e.pointerId) return;
-          const d = drag;
-          const target = d.mark;
-          clearMark();
-          d.handle.parentElement.classList.remove("order-dragging");
-          drag = null;
-          if (d.active) {
-            suppressClickUntil = Date.now() + 350;
-            if (!cancel) move(d.kind, d.from, target, d.after);
-          }
-        }
-        document.addEventListener("pointerup", function (e) { finish(e, false); });
-        document.addEventListener("pointercancel", function (e) { finish(e, true); });
-        document.addEventListener("lostpointercapture", function (e) { finish(e, true); });
-        document.addEventListener("click", function (e) {
-          if (e.target.closest(".order-handle") || Date.now() < suppressClickUntil) {
-            e.preventDefault(); e.stopImmediatePropagation();
-          }
-        }, true);
-        document.addEventListener("keydown", function (e) {
-          if (!e.altKey || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-          const catEl = e.target.closest("[data-mukbang-cat], [data-dex-cat]");
-          const foodEl = e.target.closest("[data-food-order]");
-          const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
-          if (catEl) {
-            const from = categoryOf(catEl);
-            const i = state.categories.indexOf(from);
-            const next = state.categories[i + (forward ? 1 : -1)];
-            if (i >= 0 && next) {
-              e.preventDefault();
-              const parent = catEl.parentElement;
-              const target = Array.from(parent.children).find(function (el) { return categoryOf(el) === next; });
-              move("category", from, target, forward);
-              const replacement = Array.from(parent.children).find(function (el) { return categoryOf(el) === from; });
-              if (replacement) replacement.focus();
-            }
-          } else if (foodEl) {
-            const siblings = Array.from(foodEl.parentElement.querySelectorAll("[data-food-order]"));
-            const next = siblings[siblings.indexOf(foodEl) + (forward ? 1 : -1)];
-            if (next) {
-              e.preventDefault();
-              const id = foodEl.dataset.foodOrder;
-              move("food", id, next, forward);
-              const card = Array.from(document.querySelectorAll("[data-food-order]")).find(function (el) { return el.dataset.foodOrder === id; });
-              if (card && card.querySelector("button")) card.querySelector("button").focus();
-            }
-          }
-        });
-        decorate();
-        const observer = new MutationObserver(decorate);
-        strips.concat(grids).forEach(function (id) { observer.observe($(id), { childList: true }); });
+      function foodMatchesQuery(food, qLower) {
+        if (!qLower) return true;
+        return (
+          (food.name || "").toLowerCase().indexOf(qLower) !== -1 ||
+          (food.cat || "").toLowerCase().indexOf(qLower) !== -1 ||
+          (food.desc || "").toLowerCase().indexOf(qLower) !== -1 ||
+          (food.emoji || "").indexOf(qLower) !== -1
+        );
       }
 
       function renderMukbangCategories() {
         const el = $("mukbang-categories");
         const cats = getAllCategories();
         if (cats.indexOf(activeMukbangCat) === -1) activeMukbangCat = "전체";
-        el.innerHTML = cats.map(function (cat) {
+
+        const qLower = mukbangSearchQuery.trim().toLowerCase();
+        const allFoods = getAllFoods();
+        const visibleCats = qLower
+          ? cats.filter(function (cat) {
+              if (cat === "전체") return true;
+              if (cat.toLowerCase().indexOf(qLower) !== -1) return true;
+              return allFoods.some(function (f) { return f.cat === cat && foodMatchesQuery(f, qLower); });
+            })
+          : cats;
+
+        if (visibleCats.length === 1 && qLower) {
+          el.innerHTML =
+            '<button type="button" data-mukbang-cat="전체" class="cozy-btn whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-xs font-bold ' +
+              (activeMukbangCat === "전체" ? 'bg-[#4a2e1f] text-[#fff8eb] shadow-sm' : 'bg-[#fffdf7] text-[#7c5840] border border-[#e5d2b3]') +
+            '">전체</button>' +
+            '<span class="self-center text-[11px] font-bold text-[#9b7a5e] px-2 whitespace-nowrap">일치하는 카테고리가 없어요</span>';
+          return;
+        }
+
+        el.innerHTML = visibleCats.map(function (cat) {
           const active = cat === activeMukbangCat;
           const isCustom = cat !== "전체" && BASE_CATEGORIES.indexOf(cat) === -1;
           return (
@@ -2200,19 +2057,30 @@
 
       function renderMukbangGrid() {
         const allFoods = getAllFoods();
-        const list = activeMukbangCat === "전체"
+        const q = mukbangSearchQuery.trim();
+        const qLower = q.toLowerCase();
+        const byCat = activeMukbangCat === "전체"
           ? allFoods
           : allFoods.filter(function (f) { return f.cat === activeMukbangCat; });
+        const list = qLower
+          ? byCat.filter(function (f) { return foodMatchesQuery(f, qLower); })
+          : byCat;
 
-        $("mukbang-cat-title").textContent = activeMukbangCat + " 메뉴";
+        $("mukbang-cat-title").textContent = q
+          ? (activeMukbangCat === "전체" ? '검색: "' + q + '"' : activeMukbangCat + ' · "' + q + '"')
+          : activeMukbangCat + " 메뉴";
         $("mukbang-cat-count").textContent = list.length + "종";
 
         if (list.length === 0) {
+          const anyGlobalMatch = qLower && activeMukbangCat !== "전체" && allFoods.some(function (f) { return foodMatchesQuery(f, qLower); });
           $("mukbang-grid").innerHTML =
             '<div class="col-span-full cozy-card p-6 text-center text-xs text-[#8c674c]">' +
-              '<p class="text-2xl mb-1">🍽️</p>' +
-              '<p class="font-cute text-sm text-[#4a2e1f]">등록된 메뉴가 없어요</p>' +
-              '<p class="mt-1">상단의 <b>+ 음식 추가</b> 버튼으로 메뉴를 등록해 보세요!</p>' +
+              '<p class="text-2xl mb-1">' + (q ? "🔍" : "🍽️") + '</p>' +
+              '<p class="font-cute text-sm text-[#4a2e1f]">' + (q ? "검색 결과가 없어요" : "등록된 메뉴가 없어요") + '</p>' +
+              '<p class="mt-1">' + (q ? "다른 검색어를 입력하거나 검색을 초기화해 보세요." : "상단의 <b>+ 음식 추가</b> 버튼으로 메뉴를 등록해 보세요!") + '</p>' +
+              (anyGlobalMatch
+                ? '<button type="button" data-search-all-cats="1" class="cozy-btn mt-3 px-3 py-1.5 rounded-full bg-[#8c5230] text-[#fff8eb] font-cute text-xs shadow-[0_2px_0_#59341d]">전체 카테고리에서 검색</button>'
+                : '') +
             '</div>';
           return;
         }
@@ -2274,7 +2142,7 @@
           const count = state.dex[food.id] || 0;
           const unlocked = count > 0;
           return (
-            '<div data-food-order="' + escapeHtml(food.id) + '" class="rounded-2xl p-2 text-center border-2 ' +
+            '<div class="rounded-2xl p-2 text-center border-2 ' +
               (unlocked ? 'bg-[#fffdf7] border-[#e8cfa5] shadow-sm' : 'bg-[#f1e6d5] border-[#dfd1bc] opacity-75') +
             '">' +
               '<div class="text-3xl ' + (unlocked ? '' : 'grayscale contrast-50 opacity-40') + '">' + escapeHtml(food.emoji) + '</div>' +
@@ -2498,6 +2366,11 @@
       function openCatManagerModal() {
         editingCatName = null;
         confirmingCatDelete = null;
+        catManagerSearchQuery = "";
+        const searchEl = $("cat-manager-search");
+        if (searchEl) searchEl.value = "";
+        const clearBtn = $("btn-clear-cat-manager-search");
+        if (clearBtn) clearBtn.classList.add("hidden");
         renderCatManagerList();
         $("manage-categories-modal").classList.remove("hidden");
       }
@@ -2511,9 +2384,17 @@
       function renderCatManagerList() {
         const listEl = $("cat-manager-list");
         if (!listEl) return;
-        const cats = Array.isArray(state.categories) ? state.categories : [];
-        if (cats.length === 0) {
+        const allCats = Array.isArray(state.categories) ? state.categories : [];
+        if (allCats.length === 0) {
           listEl.innerHTML = '<p class="text-xs text-center text-[#8c674c] py-6 bg-[#fff8eb] rounded-xl border border-dashed border-[#e5d2b3]">등록된 카테고리가 없어요. 위에서 새로 추가해 보세요!</p>';
+          return;
+        }
+        const qLower = catManagerSearchQuery.trim().toLowerCase();
+        const cats = qLower
+          ? allCats.filter(function (cat) { return cat.toLowerCase().indexOf(qLower) !== -1; })
+          : allCats;
+        if (cats.length === 0) {
+          listEl.innerHTML = '<p class="text-xs text-center text-[#8c674c] py-6 bg-[#fff8eb] rounded-xl border border-dashed border-[#e5d2b3]">일치하는 카테고리가 없어요.</p>';
           return;
         }
         listEl.innerHTML = cats.map(function (cat) {
@@ -2647,6 +2528,16 @@
         state = createDefaultState();
         activeMukbangCat = "전체";
         activeDexCat = "전체";
+        mukbangSearchQuery = "";
+        catManagerSearchQuery = "";
+        const mSearch = $("mukbang-search-input");
+        if (mSearch) mSearch.value = "";
+        const mClear = $("btn-clear-mukbang-search");
+        if (mClear) mClear.classList.add("hidden");
+        const cSearch = $("cat-manager-search");
+        if (cSearch) cSearch.value = "";
+        const cClear = $("btn-clear-cat-manager-search");
+        if (cClear) cClear.classList.add("hidden");
         saveState();
         $("reset-modal").classList.add("hidden");
         updateHeaderAndSummary();
@@ -3005,83 +2896,77 @@
 
       function npcWalkStep(ts) {
         if (!npcWalkLastTs) npcWalkLastTs = ts;
-        const dt = Math.min(0.05, Math.max(0, (ts - npcWalkLastTs) / 1000));
+        const dt = Math.min(0.08, (ts - npcWalkLastTs) / 1000);
         npcWalkLastTs = ts;
-        const home = $("tab-home");
-        if (home && !home.classList.contains("hidden") && !document.hidden) {
+
+        const homePanel = $("tab-home");
+        const isHomeVisible = homePanel && !homePanel.classList.contains("hidden") && !document.hidden;
+
+        if (isHomeVisible) {
           const now = Date.now();
           const b = getStageBounds();
           const active = Array.isArray(state.activeNpcs) ? state.activeNpcs : [];
-          active.forEach(function (id) {
-            const npc = NPC_FRIENDS.find(function (n) { return n.id === id; });
+          const walkEnabled = state.npcWalkOn !== false;
+
+          active.forEach(function (npcId) {
+            const npc = NPC_FRIENDS.find(function (n) { return n.id === npcId; });
             if (!npc) return;
-            const rt = ensureNpcState(id);
+            const rt = ensureNpcState(npcId);
+
+            // Reset expired temporary emotion back to normal
             if (rt.emote !== "normal" && rt.emoteUntil > 0 && now >= rt.emoteUntil) {
-              setNpcEmote(id, "normal", 0, false);
+              setNpcEmote(npcId, "normal", 0, false);
             }
-            rt.x = Math.max(b.padX, Math.min(b.w - b.padX, rt.x));
-            rt.y = Math.max(b.minY, Math.min(b.maxY, rt.y));
-            if (state.npcWalkOn === false || rt.speaking) {
+
+            if (!walkEnabled || rt.speaking) {
               if (rt.walking) {
                 rt.walking = false;
-                rt.route = [];
-                rt.velocity = 0;
-                rt.pauseUntil = now + 800;
+                applyNpcDomTransform(npcId);
               }
-              applyNpcDomTransform(id);
               return;
             }
+
             if (!rt.walking) {
-              if (now < rt.pauseUntil) return;
-              const target = pickWalkTarget(id);
-              const backY = Math.min(b.maxY, b.minY + (b.maxY - b.minY) * 0.83);
-              const half = b.isPc ? 128 : 94;
-              const left = b.w / 2 - half;
-              const right = b.w / 2 + half;
-              if (target.x > left && target.x < right) target.y = Math.max(target.y, backY);
-              const crosses = (rt.x <= left && target.x >= right) ||
-                              (rt.x >= right && target.x <= left);
-              rt.route = [];
-              if (crosses && (rt.y < backY || target.y < backY)) {
-                rt.route.push({ x: rt.x, y: backY }, { x: target.x, y: backY });
+              if (now >= rt.pauseUntil) {
+                const target = pickWalkTarget(npcId);
+                rt.targetX = target.x;
+                rt.targetY = target.y;
+                rt.walking = true;
               }
-              rt.route.push(target);
-              rt.velocity = 0;
-              rt.walking = true;
-            }
-            const point = rt.route && rt.route[0];
-            if (!point) {
-              rt.walking = false;
-              rt.pauseUntil = now + 1800;
-              applyNpcDomTransform(id);
               return;
             }
-            const dx = point.x - rt.x;
-            const dy = point.y - rt.y;
+
+            const dx = rt.targetX - rt.x;
+            const dy = rt.targetY - rt.y;
             const dist = Math.hypot(dx, dy);
-            rt.velocity = Math.min(rt.speed, (rt.velocity || 0) + dt * 85);
-            const step = rt.velocity * dt;
-            if (Math.abs(dx) > 0.8) rt.facing = dx > 0 ? 1 : -1;
-            if (dist <= step + 0.5) {
-              rt.x = point.x;
-              rt.y = point.y;
-              rt.route.shift();
-              if (!rt.route.length) {
-                rt.walking = false;
-                rt.velocity = 0;
-                rt.pauseUntil = now + 1500 + Math.random() * 3300;
-                if (Math.random() < 0.55 && rt.emote === "normal") {
-                  const pool = Array.isArray(npc.idleEmotes) && npc.idleEmotes.length ? npc.idleEmotes : ["happy"];
-                  setNpcEmote(id, pool[Math.floor(Math.random() * pool.length)], 2200, true);
-                }
+            const moveDist = rt.speed * dt;
+
+            if (dist <= moveDist + 1) {
+              rt.x = rt.targetX;
+              rt.y = rt.targetY;
+              rt.walking = false;
+              rt.facing = rt.x < b.w / 2 ? 1 : -1;
+              rt.pauseUntil = now + 2200 + Math.random() * 3200;
+
+              // Trigger a spontaneous idle expression on ~65% of stops
+              if (Math.random() < 0.65 && rt.emote === "normal") {
+                const pool = Array.isArray(npc.idleEmotes) ? npc.idleEmotes : ["happy"];
+                const chosen = state.fullness <= 35 && Math.random() < 0.45
+                  ? "hungry"
+                  : (state.fullness >= 98 && Math.random() < 0.45
+                    ? "sleepy"
+                    : pool[Math.floor(Math.random() * pool.length)]);
+                setNpcEmote(npcId, chosen, 2200, true);
               }
-            } else if (dist > 0) {
-              rt.x += dx / dist * step;
-              rt.y += dy / dist * step;
+            } else {
+              rt.x += (dx / dist) * moveDist;
+              rt.y += (dy / dist) * moveDist;
+              if (Math.abs(dx) > 1.5) rt.facing = dx > 0 ? 1 : -1;
             }
-            applyNpcDomTransform(id);
+            applyNpcDomTransform(npcId);
           });
         }
+
         npcWalkRafId = window.requestAnimationFrame(npcWalkStep);
       }
 
@@ -3282,7 +3167,6 @@
 
       document.addEventListener("DOMContentLoaded", function () {
         loadState();
-        installMenuOrdering();
         processFullnessDecay(Date.now(), true);
         applyLayoutMode();
 
@@ -3381,7 +3265,55 @@
           });
         });
 
-        $("mukbang-categories").addEventListener("click", function (e) {
+        const mukbangSearchInput = $("mukbang-search-input");
+        const mukbangSearchClear = $("btn-clear-mukbang-search");
+        if (mukbangSearchInput) {
+          mukbangSearchInput.addEventListener("input", function () {
+            mukbangSearchQuery = mukbangSearchInput.value;
+            if (mukbangSearchClear) {
+              mukbangSearchClear.classList.toggle("hidden", mukbangSearchQuery.length === 0);
+            }
+            renderMukbangCategories();
+            renderMukbangGrid();
+          });
+        }
+        if (mukbangSearchClear) {
+          mukbangSearchClear.addEventListener("click", function () {
+            mukbangSearchQuery = "";
+            if (mukbangSearchInput) {
+              mukbangSearchInput.value = "";
+              mukbangSearchInput.focus();
+            }
+            mukbangSearchClear.classList.add("hidden");
+            renderMukbangCategories();
+            renderMukbangGrid();
+          });
+        }
+
+        const catMgrSearch = $("cat-manager-search");
+        const catMgrClear = $("btn-clear-cat-manager-search");
+        if (catMgrSearch) {
+          catMgrSearch.addEventListener("input", function () {
+            catManagerSearchQuery = catMgrSearch.value;
+            if (catMgrClear) {
+              catMgrClear.classList.toggle("hidden", catManagerSearchQuery.length === 0);
+            }
+            renderCatManagerList();
+          });
+        }
+        if (catMgrClear) {
+          catMgrClear.addEventListener("click", function () {
+            catManagerSearchQuery = "";
+            if (catMgrSearch) {
+              catMgrSearch.value = "";
+              catMgrSearch.focus();
+            }
+            catMgrClear.classList.add("hidden");
+            renderCatManagerList();
+          });
+        }
+
+                $("mukbang-categories").addEventListener("click", function (e) {
           const btn = e.target.closest("[data-mukbang-cat]");
           if (!btn) return;
           activeMukbangCat = btn.getAttribute("data-mukbang-cat");
@@ -3390,6 +3322,13 @@
         });
 
         $("mukbang-grid").addEventListener("click", function (e) {
+          const searchAllBtn = e.target.closest("[data-search-all-cats]");
+          if (searchAllBtn) {
+            activeMukbangCat = "전체";
+            renderMukbangCategories();
+            renderMukbangGrid();
+            return;
+          }
           const editBtn = e.target.closest("[data-edit-food]");
           if (editBtn) {
             e.stopPropagation();
