@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%B0%3C/text%3E%3C/svg%3E" />
-  <title>쿠리만쥬 키우기 : 무한 먹방</title>
+  <title>쿠리만쥬 키우기</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -775,6 +775,35 @@
       appearance: none;
       display: none;
     }
+    /* Scrollable & paginated category menu when >= 40 categories */
+    #mukbang-categories.is-paged {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      max-height: 118px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 4px 6px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #c9a37c #f6ebd8;
+      overscroll-behavior: contain;
+    }
+    #mukbang-categories.is-paged::-webkit-scrollbar {
+      display: block;
+      width: 8px;
+    }
+    #mukbang-categories.is-paged::-webkit-scrollbar-track {
+      background: #f6ebd8;
+      border-radius: 999px;
+    }
+    #mukbang-categories.is-paged::-webkit-scrollbar-thumb {
+      background: #c9a37c;
+      border-radius: 999px;
+      border: 2px solid #f6ebd8;
+    }
+    #mukbang-categories.is-paged::-webkit-scrollbar-thumb:hover {
+      background: #a5784d;
+    }
   </style>
 </head>
 <body>
@@ -790,7 +819,7 @@
             <span class="text-xl leading-none">🌰</span>
             <div>
               <h1 class="font-cute text-base leading-none text-[#4a2e1f] whitespace-nowrap">쿠리만쥬 키우기</h1>
-              <p class="text-[11px] text-[#8c674c] leading-tight whitespace-nowrap">무한 먹방</p>
+              <p class="text-[11px] text-[#8c674c] leading-tight whitespace-nowrap">무한 먹방 라이프</p>
             </div>
           </div>
 
@@ -1006,6 +1035,7 @@
             <button id="btn-clear-mukbang-search" type="button" class="hidden cozy-btn absolute right-1.5 w-5 h-5 rounded-full bg-[#ecdcc2] text-[#5c3a21] text-[10px] font-bold flex items-center justify-center" title="검색어 지우기" aria-label="검색어 지우기">✕</button>
           </div>
           <div id="mukbang-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="mukbang-cat-pagination" class="hidden flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#eadbc1] text-[11px]"></div>
         </div>
 
         <div class="p-3 flex-1">
@@ -1555,7 +1585,9 @@
       }
 
       let state = createDefaultState();
-      let activeMukbangCat = "전체";
+      const MUKBANG_CATS_PER_PAGE = 40;
+      let activeMukbangCat = "";
+      let mukbangCatPage = 1;
       let activeDexCat = "전체";
       let mukbangSearchQuery = "";
       let catManagerSearchQuery = "";
@@ -2019,33 +2051,65 @@
         );
       }
 
+      function ensureCatPageFor(catName) {
+        if (!catName) return;
+        const cats = getAllCategories().filter(function (c) { return c !== "전체"; });
+        const qLower = mukbangSearchQuery.trim().toLowerCase();
+        const allFoods = getAllFoods();
+        const visibleCats = qLower
+          ? cats.filter(function (cat) {
+              if (cat.toLowerCase().indexOf(qLower) !== -1) return true;
+              return allFoods.some(function (f) { return f.cat === cat && foodMatchesQuery(f, qLower); });
+            })
+          : cats;
+        const idx = visibleCats.indexOf(catName);
+        if (idx !== -1 && visibleCats.length >= MUKBANG_CATS_PER_PAGE) {
+          mukbangCatPage = Math.floor(idx / MUKBANG_CATS_PER_PAGE) + 1;
+        } else {
+          mukbangCatPage = 1;
+        }
+      }
+
       function renderMukbangCategories() {
         const el = $("mukbang-categories");
-        const cats = getAllCategories();
-        if (cats.indexOf(activeMukbangCat) === -1) activeMukbangCat = "전체";
+        const pagEl = $("mukbang-cat-pagination");
+        const cats = getAllCategories().filter(function (c) { return c !== "전체"; });
+        if (activeMukbangCat && cats.indexOf(activeMukbangCat) === -1) activeMukbangCat = "";
 
         const qLower = mukbangSearchQuery.trim().toLowerCase();
         const allFoods = getAllFoods();
         const visibleCats = qLower
           ? cats.filter(function (cat) {
-              if (cat === "전체") return true;
               if (cat.toLowerCase().indexOf(qLower) !== -1) return true;
               return allFoods.some(function (f) { return f.cat === cat && foodMatchesQuery(f, qLower); });
             })
           : cats;
 
-        if (visibleCats.length === 1 && qLower) {
-          el.innerHTML =
-            '<button type="button" data-mukbang-cat="전체" class="cozy-btn whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-xs font-bold ' +
-              (activeMukbangCat === "전체" ? 'bg-[#4a2e1f] text-[#fff8eb] shadow-sm' : 'bg-[#fffdf7] text-[#7c5840] border border-[#e5d2b3]') +
-            '">전체</button>' +
-            '<span class="self-center text-[11px] font-bold text-[#9b7a5e] px-2 whitespace-nowrap">일치하는 카테고리가 없어요</span>';
+        if (visibleCats.length === 0) {
+          el.classList.remove("is-paged");
+          if (pagEl) {
+            pagEl.classList.add("hidden");
+            pagEl.classList.remove("flex");
+            pagEl.innerHTML = "";
+          }
+          el.innerHTML = '<span class="self-center text-[11px] font-bold text-[#9b7a5e] px-2 whitespace-nowrap">일치하는 카테고리가 없어요</span>';
           return;
         }
 
-        el.innerHTML = visibleCats.map(function (cat) {
+        const isPaged = visibleCats.length >= MUKBANG_CATS_PER_PAGE;
+        const totalPages = isPaged ? Math.ceil(visibleCats.length / MUKBANG_CATS_PER_PAGE) : 1;
+        if (mukbangCatPage < 1) mukbangCatPage = 1;
+        if (mukbangCatPage > totalPages) mukbangCatPage = totalPages;
+
+        el.classList.toggle("is-paged", isPaged);
+        const startIdx = isPaged ? (mukbangCatPage - 1) * MUKBANG_CATS_PER_PAGE : 0;
+        const pageCats = isPaged
+          ? visibleCats.slice(startIdx, startIdx + MUKBANG_CATS_PER_PAGE)
+          : visibleCats;
+
+        el.innerHTML = pageCats.map(function (cat) {
           const active = cat === activeMukbangCat;
-          const isCustom = cat !== "전체" && BASE_CATEGORIES.indexOf(cat) === -1;
+          const isCustom = BASE_CATEGORIES.indexOf(cat) === -1;
           return (
             '<button type="button" data-mukbang-cat="' + escapeHtml(cat) + '" ' +
             'class="cozy-btn whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-xs font-bold transition ' +
@@ -2053,34 +2117,87 @@
             '">' + (isCustom ? "✨" : "") + escapeHtml(cat) + "</button>"
           );
         }).join("");
+
+        if (pagEl) {
+          if (!isPaged) {
+            pagEl.classList.add("hidden");
+            pagEl.classList.remove("flex");
+            pagEl.innerHTML = "";
+          } else {
+            pagEl.classList.remove("hidden");
+            pagEl.classList.add("flex");
+            let btns = '';
+            btns += '<button type="button" data-cat-page="' + Math.max(1, mukbangCatPage - 1) + '" ' +
+              (mukbangCatPage <= 1 ? 'disabled ' : '') +
+              'class="cozy-btn px-2 py-0.5 rounded-full border border-[#dfc7a4] bg-[#fffdf7] font-bold text-[#6b442a] disabled:opacity-40">◀ 이전</button>';
+            for (let p = 1; p <= totalPages; p++) {
+              btns += '<button type="button" data-cat-page="' + p + '" ' +
+                'class="cozy-btn min-w-[24px] px-2 py-0.5 rounded-full font-bold ' +
+                (p === mukbangCatPage
+                  ? 'bg-[#8c5230] text-[#fff8eb] shadow-sm'
+                  : 'bg-[#fffdf7] border border-[#dfc7a4] text-[#6b442a]') +
+                '">' + p + '</button>';
+            }
+            btns += '<button type="button" data-cat-page="' + Math.min(totalPages, mukbangCatPage + 1) + '" ' +
+              (mukbangCatPage >= totalPages ? 'disabled ' : '') +
+              'class="cozy-btn px-2 py-0.5 rounded-full border border-[#dfc7a4] bg-[#fffdf7] font-bold text-[#6b442a] disabled:opacity-40">다음 ▶</button>';
+
+            pagEl.innerHTML =
+              '<span class="font-bold text-[#8c674c] whitespace-nowrap">총 ' + visibleCats.length + '개 · ' + mukbangCatPage + ' / ' + totalPages + ' 페이지 (스크롤 가능)</span>' +
+              '<div class="flex flex-wrap items-center gap-1">' + btns + '</div>';
+          }
+        }
       }
 
       function renderMukbangGrid() {
         const allFoods = getAllFoods();
+        const cats = getAllCategories().filter(function (c) { return c !== "전체"; });
         const q = mukbangSearchQuery.trim();
         const qLower = q.toLowerCase();
-        const byCat = activeMukbangCat === "전체"
-          ? allFoods
-          : allFoods.filter(function (f) { return f.cat === activeMukbangCat; });
+
+        // Strictly require selecting a category before displaying any foods inside it
+        if (!activeMukbangCat || cats.indexOf(activeMukbangCat) === -1) {
+          activeMukbangCat = "";
+          const visibleCatCount = qLower
+            ? cats.filter(function (cat) {
+                if (cat.toLowerCase().indexOf(qLower) !== -1) return true;
+                return allFoods.some(function (f) { return f.cat === cat && foodMatchesQuery(f, qLower); });
+              }).length
+            : cats.length;
+
+          $("mukbang-cat-title").textContent = q
+            ? '카테고리 검색: "' + q + '"'
+            : "카테고리를 선택해 주세요";
+          $("mukbang-cat-count").textContent = visibleCatCount + "개 카테고리";
+          $("mukbang-grid").innerHTML =
+            '<div class="col-span-full cozy-card p-6 text-center text-xs text-[#8c674c]">' +
+              '<p class="text-3xl mb-1.5">' + (q ? "🔍" : "📂") + '</p>' +
+              '<p class="font-cute text-base text-[#4a2e1f]">카테고리를 선택해 주세요!</p>' +
+              '<p class="mt-1 leading-relaxed">' +
+                (q
+                  ? '위에서 검색된 카테고리 중 하나를 누르면 해당 메뉴가 표시됩니다.'
+                  : '카테고리 안의 음식은 <b>해당 카테고리를 선택해야만</b> 볼 수 있어요.') +
+              '</p>' +
+            '</div>';
+          return;
+        }
+
+        const byCat = allFoods.filter(function (f) { return f.cat === activeMukbangCat; });
         const list = qLower
           ? byCat.filter(function (f) { return foodMatchesQuery(f, qLower); })
           : byCat;
 
         $("mukbang-cat-title").textContent = q
-          ? (activeMukbangCat === "전체" ? '검색: "' + q + '"' : activeMukbangCat + ' · "' + q + '"')
+          ? activeMukbangCat + ' · "' + q + '"'
           : activeMukbangCat + " 메뉴";
         $("mukbang-cat-count").textContent = list.length + "종";
 
         if (list.length === 0) {
-          const anyGlobalMatch = qLower && activeMukbangCat !== "전체" && allFoods.some(function (f) { return foodMatchesQuery(f, qLower); });
           $("mukbang-grid").innerHTML =
             '<div class="col-span-full cozy-card p-6 text-center text-xs text-[#8c674c]">' +
               '<p class="text-2xl mb-1">' + (q ? "🔍" : "🍽️") + '</p>' +
-              '<p class="font-cute text-sm text-[#4a2e1f]">' + (q ? "검색 결과가 없어요" : "등록된 메뉴가 없어요") + '</p>' +
-              '<p class="mt-1">' + (q ? "다른 검색어를 입력하거나 검색을 초기화해 보세요." : "상단의 <b>+ 음식 추가</b> 버튼으로 메뉴를 등록해 보세요!") + '</p>' +
-              (anyGlobalMatch
-                ? '<button type="button" data-search-all-cats="1" class="cozy-btn mt-3 px-3 py-1.5 rounded-full bg-[#8c5230] text-[#fff8eb] font-cute text-xs shadow-[0_2px_0_#59341d]">전체 카테고리에서 검색</button>'
-                : '') +
+              '<p class="font-cute text-sm text-[#4a2e1f]">' + (q ? "이 카테고리에 검색 결과가 없어요" : "등록된 메뉴가 없어요") + '</p>' +
+              '<p class="mt-1">' + (q ? "다른 카테고리를 선택하거나 검색어를 지워 보세요." : "상단의 <b>+ 음식 추가</b> 버튼으로 메뉴를 등록해 보세요!") + '</p>' +
             '</div>';
           return;
         }
@@ -2239,7 +2356,7 @@
           if (submitEl) submitEl.textContent = "수정 내용 저장하기!";
         } else {
           form.reset();
-          const defaultCat = activeMukbangCat !== "전체" ? activeMukbangCat : (state.categories[0] || "__NEW__");
+          const defaultCat = activeMukbangCat ? activeMukbangCat : (state.categories[0] || "__NEW__");
           populateFoodCategorySelect(defaultCat);
           $("cf-new-cat-wrap").classList.toggle("hidden", defaultCat !== "__NEW__");
           $("cf-emoji").value = "🍽️";
@@ -2309,6 +2426,7 @@
               bond: bond
             });
             activeMukbangCat = cat;
+            ensureCatPageFor(cat);
             saveState();
             closeCustomFoodModal();
             syncAllFoodViews();
@@ -2334,6 +2452,7 @@
 
         state.foods.unshift(newFood);
         activeMukbangCat = cat;
+        ensureCatPageFor(cat);
 
         saveState();
         closeCustomFoodModal();
@@ -2482,7 +2601,7 @@
         if (Array.isArray(state.recentFoods)) {
           state.recentFoods = state.recentFoods.filter(function (id) { return removedIds.indexOf(id) === -1; });
         }
-        if (activeMukbangCat === catName) activeMukbangCat = "전체";
+        if (activeMukbangCat === catName) { activeMukbangCat = ""; mukbangCatPage = 1; }
         if (activeDexCat === catName) activeDexCat = "전체";
         confirmingCatDelete = null;
         saveState();
@@ -2526,7 +2645,8 @@
 
       function resetGameData() {
         state = createDefaultState();
-        activeMukbangCat = "전체";
+        activeMukbangCat = "";
+        mukbangCatPage = 1;
         activeDexCat = "전체";
         mukbangSearchQuery = "";
         catManagerSearchQuery = "";
@@ -3230,6 +3350,8 @@
             if (e.deltaMode === 1) dx *= 32;
 
             // Map vertical wheel to horizontal scroll inside overflowing category strips
+            const vCats = e.target && e.target.closest ? e.target.closest("#mukbang-categories.is-paged") : null;
+            if (vCats) return; // allow native vertical wheel scroll inside paged category box
             const hStrip = e.target && e.target.closest ? e.target.closest("#mukbang-categories, #dex-categories") : null;
             if (hStrip && hStrip.scrollWidth > hStrip.clientWidth + 2 && Math.abs(dy) > Math.abs(dx)) {
               hStrip.scrollLeft += dy;
@@ -3270,6 +3392,7 @@
         if (mukbangSearchInput) {
           mukbangSearchInput.addEventListener("input", function () {
             mukbangSearchQuery = mukbangSearchInput.value;
+            mukbangCatPage = 1;
             if (mukbangSearchClear) {
               mukbangSearchClear.classList.toggle("hidden", mukbangSearchQuery.length === 0);
             }
@@ -3280,6 +3403,7 @@
         if (mukbangSearchClear) {
           mukbangSearchClear.addEventListener("click", function () {
             mukbangSearchQuery = "";
+            mukbangCatPage = 1;
             if (mukbangSearchInput) {
               mukbangSearchInput.value = "";
               mukbangSearchInput.focus();
@@ -3321,14 +3445,22 @@
           renderMukbangGrid();
         });
 
+        const mukbangPagEl = $("mukbang-cat-pagination");
+        if (mukbangPagEl) {
+          mukbangPagEl.addEventListener("click", function (e) {
+            const pBtn = e.target.closest("[data-cat-page]");
+            if (!pBtn || pBtn.disabled) return;
+            const nextPage = parseInt(pBtn.getAttribute("data-cat-page"), 10);
+            if (!isNaN(nextPage) && nextPage >= 1) {
+              mukbangCatPage = nextPage;
+              renderMukbangCategories();
+              const catBox = $("mukbang-categories");
+              if (catBox) catBox.scrollTop = 0;
+            }
+          });
+        }
+
         $("mukbang-grid").addEventListener("click", function (e) {
-          const searchAllBtn = e.target.closest("[data-search-all-cats]");
-          if (searchAllBtn) {
-            activeMukbangCat = "전체";
-            renderMukbangCategories();
-            renderMukbangGrid();
-            return;
-          }
           const editBtn = e.target.closest("[data-edit-food]");
           if (editBtn) {
             e.stopPropagation();
